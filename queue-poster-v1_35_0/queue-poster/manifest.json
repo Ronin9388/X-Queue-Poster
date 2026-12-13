@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Queue Poster",
+  "version": "1.35.1",
+  "minimum_chrome_version": "116",
+  "description": "Queue news articles as posts for X: title + lead + the site's short link + the article photo, with an X-style preview in a sidebar on x.com.",
+  "icons": { "16": "icon16.png", "32": "icon32.png", "48": "icon48.png", "128": "icon.png" },
+  "permissions": ["storage", "unlimitedStorage", "alarms", "tabs", "scripting", "notifications", "contextMenus", "nativeMessaging", "sidePanel"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": ["lib.js", "skins.js", "tips.js", "preview.js", "sidebar.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["icon.png", "panel.html", "dashboard.html"], "matches": ["https://x.com/*", "https://twitter.com/*"] }
+  ],
+  "side_panel": { "default_path": "panel.html?side=1" },
+  "action": {
+    "default_title": "Queue Poster",
+    "default_popup": "panel.html",
+    "default_icon": { "16": "icon16.png", "32": "icon32.png", "48": "icon48.png" }
+  }
+}

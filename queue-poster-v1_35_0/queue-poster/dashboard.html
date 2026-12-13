@@ -1,0 +1,417 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Queue Poster</title>
+<link rel="stylesheet" href="dashboard.css">
+
+<style id="nqpcss"></style>
+<style id="skincss"></style>
+<script src="boot.js"></script>
+<header>
+  <img src="icon.png" alt="">
+  <h3>Queue Poster</h3>
+  <label class="ck auto"><input type="checkbox" id="auto"> Auto-post</label>
+  <small id="st"></small>
+</header>
+<div id="sum" class="sum"></div>
+
+<nav>
+  <button data-t="queue" class="on" data-tip="Queue" data-tipd="Posts waiting to go out: approve, edit, retry or remove them"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span class="l">Queue</span><span class="s">Queue</span></button>
+  <button data-t="compose" data-tip="Write posts" data-tipd="Write your own posts and add photos or a video"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.38 3.62a1 1 0 0 1 3 3L7.37 18.64a2 2 0 0 1-.86.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.86z"/></svg><span class="l">Write posts</span><span class="s">Write</span></button>
+  <button data-t="multi" data-tip="Multiple links" data-tipd="Paste many article links at once"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span class="l">Multiple links</span><span class="s">Links</span></button>
+  <button data-t="feeds" data-tip="Feeds" data-tipd="Sites and RSS feeds that bring in new articles"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg><span class="l">Feeds</span><span class="s">Feeds</span></button>
+  <button data-t="builder" data-tip="Post builder" data-tipd="How each post is written from an article"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg><span class="l">Post builder</span><span class="s">Builder</span></button>
+  <button data-t="ai" data-tip="AI Writer" data-tipd="AI rewriting, languages and your prompt library"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/></svg><span class="l">AI Writer</span><span class="s">AI</span></button>
+  <button data-t="publish" data-full="1" data-tip="Publishing" data-tipd="How posts are sent: browser, X API or webhook"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg><span class="l">Publishing</span><span class="s">Publish</span></button>
+  <button data-t="schedule" data-full="1" data-tip="Security" data-tipd="Posting limits, active hours and failure protection"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span class="l">Security</span><span class="s">Security</span></button>
+  <button data-t="logs" data-full="1" data-tip="Logs" data-tipd="What happened, with plain-words explanations of errors"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span class="l">Logs</span><span class="s">Logs</span></button>
+  <button data-t="looks" data-tip="Looks" data-tipd="Colours, themes, sizes and fonts"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/></svg><span class="l">Looks</span><span class="s">Looks</span></button>
+</nav>
+
+<!-- ============ QUEUE ============ -->
+<section id="queue" class="on">
+  <textarea id="urls" placeholder="Article links: paste as many as you like (one per line, or separated by spaces or commas). Each link becomes its own post to approve."></textarea>
+  <div class="row" style="margin-top:6px">
+    <button id="add" class="primary">Add</button>
+    <span class="bgrp"><button id="pull">Pull now</button>
+    <button id="appr">Approve all</button>
+    <button id="rejAll" title="Remove every draft that is waiting for approval">Reject all</button>
+    <button id="rebuildAll" title="Re-create the text of queued posts using the current Post builder settings (hand-edited posts are kept)">Rebuild</button></span>
+    <span class="brk"></span>
+    <span class="bgrp"><button id="removeFailed" class="danger" title="Remove every post that failed">Remove failed</button>
+    <button id="removeAll" class="danger" title="Remove every post in the queue (drafts, ready and failed)">Remove all</button></span>
+    <span class="bgrp"><button id="forgetRemoved" title="Links you removed are remembered so “Pull” does not bring them back. This forgets them.">Forget removed</button>
+    <button id="clearPosted" title="Forget which links were already posted (they can then be queued again)">Clear posted</button></span>
+    <small id="dupInfo"></small>
+  </div>
+  <pre id="addMsg" hidden></pre>
+  <pre id="pullMsg" hidden></pre>
+  <div id="list" class="nqp"></div>
+</section>
+
+<!-- ============ MULTIPLE LINKS ============ -->
+<section id="multi">
+  <h2>Add many article links at once</h2>
+  <span class="hint" data-tip="Many links at once" data-tipd="Paste all the links together (one per line, or separated by spaces or commas). Each link is read and becomes its own post in the Queue tab, waiting for your approval. Up to 100 links at a time.">One link per line. Each becomes its own post. Up to 100.</span>
+  <textarea id="manyUrls" style="min-height:200px" placeholder="https://site.com/news/first-article&#10;https://site.com/news/second-article&#10;…"></textarea>
+  <label class="ck" data-tip="Wait for my approval" data-tipd="Untick to make the posts ready right away, scheduled by the Security tab rules."><input type="checkbox" id="manyDraft" checked> Wait for my approval</label>
+  <div class="row" style="margin-top:6px"><button id="manyGo" class="primary">Add all</button><small id="manyCnt">0 links found</small></div>
+  <pre id="manyMsg" hidden></pre>
+</section>
+
+<!-- ============ WRITE POSTS ============ -->
+<section id="compose">
+  <h2>Write several posts at once</h2>
+  <span class="hint" data-tip="Your own posts" data-tipd="Write your own posts, one per box (a link inside the text is fine). Add photos or one video with the clip button, by pasting a photo (Ctrl+V) into the box, or by dropping files on it. They are added to the Queue tab as drafts; approve them there and they are scheduled like the rest.">One post per box. Add photos with the clip, paste or drop.</span>
+  <div id="postBoxes"></div>
+  <div class="row" style="margin-top:6px"><button id="addBox">+ Box</button><button id="boxGo" class="primary">Add to queue</button><small id="boxCnt"></small></div>
+  <pre id="boxMsg" hidden></pre>
+</section>
+
+<!-- ============ POST BUILDER ============ -->
+<section id="builder" data-s>
+  <h2>How each post is built</h2>
+  <span class="hint" data-tip="How a post is built" data-tipd="For every article link the extension copies the headline and the lead (the opening paragraph), picks the site's own short link, and fits everything inside X's limit.">Headline + lead + link, fitted to X's limit.</span>
+
+  <label>Post layout</label>
+  <select id="layoutPreset"><option value="">Ready-made layouts…</option></select>
+  <textarea data-c="build.layout" style="min-height:90px;margin-top:6px"></textarea>
+  <span class="hint" data-tip="Layout words" data-tipd="Each word in curly braces is replaced by the article's own text: {title} the headline, {lead} the opening paragraph, {url} the link, {suffix} the ending text of the site (hashtag or “via @site”). Add your own words, emojis or hashtags anywhere. Blank lines are kept. If the post is too long, the lead is shortened first. The link goes exactly where {url} is, once. Leave {url} out to post without a link (then there is no link card, so use it with “Attach photo” or text-only posts).">Words in {braces} are filled from the article: {title} {lead} {url} {suffix}.</span>
+
+  <div class="tiles">
+    <div class="tile col" data-tip="Max length" data-tipd="280 for standard accounts. X counts every link as 23 characters whatever its real length."><label>Max length</label><input type="number" data-c="build.maxLen" min="20" max="25000"></div>
+    <div class="tile col" data-tip="Link to use" data-tipd="Shortest: the shortest link the site provides (falls back to the clean article link). Canonical: the site's canonical article link. As given: the link exactly as you gave it, with tracking junk removed."><label>Link to use</label>
+      <select data-c="build.urlMode">
+        <option value="shortlink">Shortest</option>
+        <option value="canonical">Canonical</option>
+        <option value="original">As given</option>
+      </select></div>
+    <div class="tile col" data-tip="Dateline" data-tipd="The place and agency at the start of a lead, e.g. “CAIRO (Reuters) -” or “Nov 21 -”. Keep it but remove it only when the post is too long, always remove it, or never remove it."><label>Dateline</label>
+      <select data-c="build.dateline">
+        <option value="long">Drop if too long</option>
+        <option value="always">Always remove</option>
+        <option value="never">Never remove</option>
+      </select></div>
+    <div class="tile col" data-tip="Lead source" data-tipd="Where the lead is taken from: the page's description first (usually the lead), or the first paragraph of the article first."><label>Lead from</label>
+      <select data-c="build.leadSource">
+        <option value="meta">Page description</option>
+        <option value="paragraph">First paragraph</option>
+      </select></div>
+  </div>
+  <label class="ck"><input type="checkbox" data-c="build.cleanTitle"> Remove the site name from titles (“Headline | Site”)</label>
+
+  <h2>When a post is too long</h2>
+  <span class="hint" data-tip="Writing mode" data-tipd="In order, the first that fits wins: title + lead, without dateline, then this choice. Decides what gives way when headline + lead + link do not fit the max length. Keep headline: the headline stays and the lead is shortened (cut at a sentence or word, with …). Keep lead whole: the lead is never cut while it can fit. The headline is dropped first (the link stays), then the dateline is removed if that helps. Only when the lead and the link together are still longer than the max length does the last-resort choice below apply.">What is cut first when the post does not fit.</span>
+  <div class="tiles">
+    <div class="tile col" data-tip="Writing mode" data-tipd="Keep headline: shorten the lead. Keep lead whole: drop the headline first so the lead stays complete (the link stays)."><label>Writing mode</label>
+      <select data-c="build.fitMode">
+        <option value="title">Keep headline, shorten lead</option>
+        <option value="lead">Keep lead whole, drop headline first</option>
+      </select></div>
+    <div class="tile col" data-tip="If the lead still does not fit" data-tipd="Only used in “Keep lead whole” mode, when even the lead plus the link is over the max length. Cut the lead: the link stays and the lead is shortened with …. Drop the link: the lead stays whole but the post has no link (no link card)."><label>If lead + link are still too long</label>
+      <select data-c="build.leadOverflow">
+        <option value="trim">Cut the lead, keep the link</option>
+        <option value="nolink">Keep the lead, drop the link</option>
+      </select></div>
+  </div>
+
+  <h2>Words and phrases for every post</h2>
+  <span class="hint" data-tip="Words and phrases" data-tipd="Applies to every post built from now on (use “Rebuild queued posts” below for the ones already queued). Hand-edited posts are left alone. You can type several words in one box separated by commas (World news, avion, propon); they are split into separate phrases when you save, all with the setting you chose on that row. Matching ignores upper/lower case and also matches inside longer words (“avion” also hits “avionics”). “Remove it from the post” deletes the word from the headline and lead. “Skip the whole article” does not queue any article whose headline or lead contains it (links you add by hand with “add anyway” ignore this).">Added to, or kept out of, every new post. Hover for details.</span>
+  <label>Always use these</label>
+  <div id="useList"></div>
+  <p><button id="addUse">+ Use word</button></p>
+  <label>Never use these</label>
+  <div id="avoidList"></div>
+  <p><button id="addAvoid">+ Avoid word</button></p>
+
+  <h2>Photo</h2>
+  <span class="hint" data-tip="Photo" data-tipd="The article's photo (its social-share image) can be posted big together with the text.">The article's photo, posted big with the text.</span>
+  <div class="tiles">
+    <div class="tile col" data-tip="Photo treatment" data-tipd="Attach photo: the article photo is uploaded with the post and shows big. Link card: only the link card, which X builds from the page (big only if the site asks for it)."><label>Photo treatment</label>
+      <select data-c="media.mode">
+        <option value="attach">Attach photo</option>
+        <option value="card">Link card only</option>
+      </select></div>
+    <div class="tile col" data-tip="If the photo can't be attached" data-tipd="Post anyway: the post goes out and X shows the link card. Mark failed: the post is not sent and is marked failed."><label>If it can't attach</label>
+      <select data-c="media.onFail">
+        <option value="continue">Post anyway</option>
+        <option value="stop">Mark failed</option>
+      </select></div>
+    <div class="tile col" data-tip="Photos per post" data-tipd="Multiple: if the article has more than one photo, up to 4 are added; if it has only one, just that one. When an article has several photos you can also choose per post. Photos or a video you add yourself with the clip button always replace these."><label>Photos per post</label>
+      <select data-c="media.count"><option value="1">Single photo</option><option value="4">Up to 4 photos</option></select></div>
+    <div class="tile col" data-tip="Skip small photos" data-tipd="Photos narrower than this many pixels are skipped. This avoids logos and icons; those posts use the link card."><label>Skip photos under (px)</label><input type="number" data-c="media.minWidth" min="0"></div>
+  </div>
+
+  <h2>Waiting times (text and photo)</h2>
+  <span class="hint" data-tip="Waiting times" data-tipd="How long the extension gives X's compose box to take the pasted text and the photo before it moves on. If posts sometimes go out without their photo, raise “Wait for photo to appear” and “Wait for upload to finish”, or raise “Attach attempts”. Slow connections and big photos need more time. Before pressing Post the extension also checks that the photo is really in the box and finished uploading; if not, nothing is posted and the post is marked failed.">Seconds to wait for X to take the text and photo. Raise them if posts go out without the photo.</span>
+  <div class="tiles">
+    <div class="tile col" data-tip="Text settle time" data-tipd="Seconds to wait after the text is in X's box, before the photo is added. Default 2."><label>After text is pasted (s)</label><input type="number" data-c="media.textWait" min="0" max="60" step="0.5"></div>
+    <div class="tile col" data-tip="Wait for photo to appear" data-tipd="Seconds to wait for each photo to show up in the box after it is pasted. The slower file-picker fallback waits 3 times as long. Default 8."><label>Wait for photo to appear (s)</label><input type="number" data-c="media.photoWait" min="2" max="120" step="1"></div>
+    <div class="tile col" data-tip="Wait for upload to finish" data-tipd="Seconds to wait for X's upload bar to finish for each photo. Videos always get up to 3 minutes. Default 40."><label>Wait for upload to finish (s)</label><input type="number" data-c="media.uploadWait" min="5" max="300" step="5"></div>
+    <div class="tile col" data-tip="Pause before Post" data-tipd="Extra seconds after text and photo are in, before the Post button is pressed. Default 3."><label>Pause before pressing Post (s)</label><input type="number" data-c="media.beforePost" min="0" max="60" step="0.5"></div>
+    <div class="tile col" data-tip="Attach attempts" data-tipd="How many times each photo is tried (paste, then file picker) before giving up. Default 2."><label>Attach attempts per photo</label><input type="number" data-c="media.tries" min="1" max="5" step="1"></div>
+  </div>
+
+  <h2>Preview identity</h2>
+  <span class="hint" data-tip="Preview identity" data-tipd="Used for the X-style previews. Filled automatically the first time you open x.com with this extension installed. (The preview colours are in the Looks tab.)">Name, handle and photo shown in the X-style previews.</span>
+  <div class="tiles">
+    <div class="tile col"><label>Display name</label><input data-c="profile.name"></div>
+    <div class="tile col"><label>Handle</label><input data-c="profile.handle" placeholder="@yourhandle"></div>
+    <div class="tile col span2"><label>Avatar image link</label><input data-c="profile.avatar"></div>
+  </div>
+  <label class="ck" data-tip="Keep my edits" data-tipd="Stops the extension from filling name, handle and avatar automatically from x.com."><input type="checkbox" data-c="profile.manual"> Keep my edits</label>
+
+  <h2>Try it on an article</h2>
+  <div class="row"><input id="pvUrl" placeholder="Paste an article link to see exactly what would be posted"><button id="pv">Preview</button></div>
+  <div id="pvBox" class="nqp" hidden><div class="q"><div class="pv" id="pvPost"></div><div class="qn" id="pvNote"></div></div></div>
+  <pre id="pvOut" hidden></pre>
+  <p class="row"><button id="rebuildAll2">Rebuild queue</button><small>Save first. Hand-edited posts are kept.</small></p>
+</section>
+
+<!-- ============ PUBLISHING ============ -->
+<section id="feeds" data-s>
+<details class="fgrp"><summary>Sites</summary>
+  <span class="hint" data-tip="Sites" data-tipd="Add a section page (a sub-category such as https://news-site.com/en/world) or an RSS/Atom feed link. The extension reads every article listed under that section, follows the “next page” links for as many pages as you choose, also checks the section's feed, and queues a post for each new article. Articles from other sections are ignored.">Add a section page or feed; new articles are queued as posts.</span>
+  <div id="siteList"></div>
+  <p class="row"><button id="addSite">+ Section</button><button id="pullNow" class="primary">Save &amp; pull</button></p>
+  <pre id="sitesMsg" hidden></pre>
+  <label>Add several sections at once (one link per line)</label>
+  <textarea id="bulkSites" placeholder="https://news-site.com/en/europe&#10;https://news-site.com/en/economy" style="min-height:50px"></textarea>
+  <p><button id="bulkAdd">Add sections</button></p>
+  <div class="tiles"><div class="tile" data-tip="Check sites every" data-tipd="Each check takes up to “New per check” articles per section that are not already queued or posted. Raise it (and “Pages to read”) to import a whole section at once; the queue limit is in the Security tab."><label>Check sites every (min)</label><input type="number" data-c="pullEvery" min="5"></div></div>
+</details>
+<details class="fgrp"><summary>RSS / Atom</summary>
+  <span class="hint" data-tip="RSS / Atom" data-tipd="Each feed is read on its own timer. Public Telegram channels work too, with up to 4 photos or a video taken from the original post. New articles appear in the list. Check the ones you want and move them to Approval. Only approved articles go to the queue. Rejected ones vanish after 5 seconds. Older articles are kept in their own section.">Feeds fill the list; tick what you want and send it to Approval.</span>
+  <div class="row"><input id="feedNew" placeholder="RSS / Atom link, public Telegram channel (t.me/name or @name), or an x.com post / account link" style="flex:1"> <button id="feedAdd">Add feed</button></div>
+  <details class="slide"><summary>Reading times (per feed)</summary><div id="feedRows"></div></details>
+  <div class="tiles">
+    <div class="tile" data-tip="Articles shown" data-tipd="How many articles are shown in the list; the rest wait under “Older articles”."><label>Show articles</label><input type="number" data-c="feedShow" min="1" max="100"></div>
+    <div class="tile" data-tip="Keep older" data-tipd="Articles pushed down by newer ones are kept in “Older articles” for this many days."><label>Keep older (days)</label><input type="number" data-c="feedKeepDays" min="1" max="60"></div>
+    <div class="tile" data-tip="Older limit" data-tipd="At most this many older articles are kept. After that they are removed."><label>Keep up to (articles)</label><input type="number" data-c="feedKeepMax" min="10" max="1000"></div>
+    <div class="tile"><button id="feedPoll">Save &amp; check</button><small id="feedInfo"></small></div>
+  </div>
+  <h3>Articles <small id="feedCount"></small></h3>
+  <p class="row"><button id="feedPickAll">Check all</button> <button id="feedToBasket">To approval</button> <button id="feedRejAll" class="danger">Reject all</button></p>
+  <div id="feedInbox"></div>
+  <details class="slide"><summary>Older articles <span id="feedOlderCount"></span></summary>
+    <small class="hint" data-tip="Older articles" data-tipd="Articles pushed down by newer ones are kept here for the number of days you set, up to the limit you set. After that they are removed. Bring one back to the list, or check it and add it to Approval. When you reject an article above, the newest older one moves up by itself.">Kept for a while; bring one back or approve it.</small>
+    <div id="feedOlder"></div></details>
+  <h3>Approval</h3>
+  <p class="row"><button id="feedAppAll">Approve all</button></p>
+  <div id="feedBasket"></div>
+</details>
+</section>
+
+<section id="publish" data-s>
+  <h2>How posts are published</h2>
+  <select data-c="post.method" id="method">
+    <option value="browser">Browser (default): your logged-in x.com, no API</option>
+    <option value="xapi">X API: official, with an access token</option>
+    <option value="webhook">Webhook: send each post to any API</option>
+  </select>
+
+  <div class="grp" id="g-browser">
+    <label class="ck" data-tip="Scroll like a reader" data-tipd="Before posting, the X tab is scrolled like a person reading for 20–50 seconds."><input type="checkbox" data-c="browse"> Scroll X like a reader before posting</label>
+    <label class="ck" data-tip="Use my open x.com tab" data-tipd="Posts inside the x.com tab you already have open (the one with the Queue Poster panel) instead of opening a new tab. If no X tab is open, a new one is used. The human-like scrolling (if enabled) runs in that tab first, then X's own “Post” pop-up opens there for a few seconds. If posting in that tab fails before anything is sent, a new tab is tried automatically."><input type="checkbox" data-c="post.useOpenTab"> Post in the x.com tab I already have open</label>
+    <label class="ck" data-tip="Open X in front" data-tipd="More reliable: fixes most “no-button” failures, but the browser jumps to X for about a minute."><input type="checkbox" data-c="post.foreground"> Open the X tab in front while posting</label>
+    <div class="tiles">
+      <div class="tile col" data-tip="If Chrome hides my X tab" data-tipd="Chrome hides a window that is on another Windows desktop (Task View) or covered, and then pauses its pages. Post in it anyway: types and posts in your open X tab even then. The text is checked before Post is pressed, and nothing is sent if it is not all there. Use a new tab: the older rule, which opens another tab (that is hidden too when the window is on another desktop)."><label>If Chrome hides my X tab</label>
+        <select data-c="post.hiddenTab"><option value="try">Post in it anyway (checked first)</option><option value="newtab">Use a new tab instead</option></select></div>
+      <div class="tile col" data-tip="If the X page stalls" data-tipd="Sometimes a hidden X page is too slow and Post cannot be pressed. Wait quietly: waits a little longer and tries again without changing tab or desktop, so your screen never jumps. Bring to front: switches to the X tab for a moment (this jumps to its desktop)."><label>If the X page stalls</label>
+        <select data-c="post.stall"><option value="quiet">Wait and retry quietly (no jump)</option><option value="front">Bring X to the front (jumps)</option></select></div>
+    </div>
+    <span class="hint">Working on another Windows desktop? In Chrome open <code>chrome://flags/#calculate-native-win-occlusion</code>, set it to Disabled and relaunch Chrome. Then Chrome stops hiding windows that are on other desktops.</span>
+    <label class="ck" data-tip="Keeper (optional)" data-tipd="A small Python helper on this computer that keeps the X tab and this extension awake while Chrome is behind other windows or on another desktop. Without it everything works as before."><input type="checkbox" data-c="keeper.on"> Use the keeper</label>
+    <div id="keeperBox" hidden>
+    <div class="tiles">
+      <div class="tile col"><label>Keeper address</label><input data-c="keeper.url" placeholder="http://127.0.0.1:8765"></div>
+      <div class="tile col"><label>Connection</label><button id="keeperTest">Check keeper</button></div>
+    </div>
+    <div class="srvrow"><span class="dot" id="srvDot"></span><span id="srvTxt">Server stopped</span><button id="srvStart" class="primary">▶ Start server</button><button id="srvStop">Stop server</button></div>
+    <span class="hint" id="keeperRes" data-tip="Keeper" data-tipd="Press “Start server” above (needs the one-time setup-server.bat in the keeper folder), or run start-keeper.bat by hand. It never opens Chrome or a profile. This extension, in the Chrome profile it is installed in, connects to it and the keeper asks for a refresh when an X tab falls asleep.">Press “Start server” (one-time setup needed).</span>
+    </div>
+    <span class="hint" data-tip="Browser posting" data-tipd="Chrome must stay open and x.com must be logged in. X's rules restrict automating its website, so for a main account the X API option is the safer choice.">Chrome must stay open and logged in to x.com.</span>
+  </div>
+
+  <div class="grp" id="g-xapi">
+    <span class="hint" data-tip="X API" data-tipd="Create an app in the X developer portal with OAuth 2.0 user authentication and the scopes tweet.write users.read offline.access media.write (media.write is what lets it upload the article photo). Paste the user access token below. To renew it automatically also add the refresh token and the client ID (and the client secret if your app is a confidential client). Check your X developer plan for posting limits and cost.">Needs an X developer app and a user access token.</span>
+    <label>Access token</label><input type="password" data-c="post.xapi.accessToken" autocomplete="off">
+    <label>Refresh token (optional)</label><input type="password" data-c="post.xapi.refreshToken" autocomplete="off">
+    <div class="tiles">
+      <div class="tile col"><label>Client ID (optional)</label><input data-c="post.xapi.clientId" autocomplete="off"></div>
+      <div class="tile col"><label>Client secret (optional)</label><input type="password" data-c="post.xapi.clientSecret" autocomplete="off"></div>
+    </div>
+    <p class="row"><button id="testX">Verify token</button><small>Only checks the token. Nothing is posted.</small></p>
+  </div>
+
+  <div class="grp" id="g-webhook">
+    <span class="hint" data-tip="Webhook" data-tipd="Each post is sent as a JSON POST. In the body use {text} (the finished post), {title}, {lead}, {url}, {original} and {image} (the article photo link); values are escaped for you.">Each post is sent as a JSON POST. Hover for the body words.</span>
+    <label>Webhook / API URL</label><input data-c="post.hook.url" placeholder="https://hooks.example.com/...">
+    <div class="tiles">
+      <div class="tile col"><label>Header name (optional)</label><input data-c="post.hook.headerName" placeholder="Authorization"></div>
+      <div class="tile col"><label>Header value (optional)</label><input type="password" data-c="post.hook.headerValue" placeholder="Bearer ..."></div>
+    </div>
+    <label>JSON body</label><textarea data-c="post.hook.body" style="min-height:80px"></textarea>
+    <p class="row"><button id="testHook">Send test</button><small>Sends one test payload; it may create a real post.</small></p>
+  </div>
+  <div class="envinfo" data-env></div>
+  <span class="hint" data-tip="Where keys are kept" data-tipd="Tokens and keys are stored unencrypted in this browser's extension storage on this computer. You can keep them in the .env file instead (see the AI Writer tab).">Keys are stored on this computer. A .env file also works.</span>
+</section>
+
+<!-- ============ AI ============ -->
+<section id="ai" data-s>
+  <h2>AI writer (optional)</h2>
+  <span class="hint" data-tip="API keys" data-tipd="API keys can live in a file called .env inside the extension folder (copy .env.example to .env, fill it in, then press the reload button). Keys typed in this page win over .env. Check “enable” for a provider once; its key is then read from .env. Never share the folder or zip after putting real keys in it.">Keys can live in a .env file in the extension folder.</span>
+  <p><button id="reloadEnv">Reload .env</button></p>
+  <label class="ck" data-tip="Write posts with AI" data-tipd="Off by default. When on, posts from pulled or added articles are written by AI instead of the builder. The AI button on your own posts works without this, and nothing is sent to any API until you press it."><input type="checkbox" id="aiOn"> Write article posts with AI instead of the builder</label>
+  <div class="envinfo" data-env></div>
+  <div id="aiBox">
+    <div class="stack">
+      <div class="tile col" data-tip="Source language" data-tipd="The language of the article. “auto” lets the AI detect it."><label>Source language (the article's)</label><input data-c="aiu.src" list="langs" placeholder="auto"></div>
+      <div class="tile col" data-tip="Target language" data-tipd="The language of the post. Leave empty to write in the same language as the article."><label>Target language (the post's)</label><input data-c="aiu.dst" list="langs" placeholder="same as source"></div>
+      <div class="tile col" data-tip="AI button on my posts" data-tipd="Ask me: the result is shown in a panel first. Apply automatically: replaces your text at once (the undo arrow puts it back)."><label>When I press the AI button on my post</label>
+        <select data-c="aiu.mode"><option value="ask">Ask me: show a panel first</option><option value="auto">Apply automatically</option></select></div>
+    </div>
+    <datalist id="langs"><option value="auto"><option>English<option>Arabic<option>Persian (Farsi)<option>Turkish<option>Kurdish<option>Urdu<option>Hindi<option>French<option>Spanish<option>German<option>Italian<option>Portuguese<option>Russian<option>Chinese<option>Japanese<option>Indonesian</datalist>
+    <label class="ck"><input type="checkbox" data-c="aiu.collapse"> Close the result panel after I press Use</label>
+    <label class="ck" data-tip="Clean AI text" data-tipd="Removes hashtags and chatty intros such as “Here is your post:”."><input type="checkbox" data-c="aiu.clean"> Remove hashtags and chatty intros</label>
+    <div id="aiArt">
+    <label class="ck" data-tip="Shorten long AI posts" data-tipd="AI posts written from articles are cut at a sentence end when over the character limit. The AI button on your own posts never cuts: the part over the limit is highlighted instead, like on X."><input type="checkbox" data-c="aiu.trim"> Shorten AI posts that are over the limit</label>
+    <label class="ck" data-tip="AI posts wait for approval" data-tipd="Posts the AI writes from articles always wait for your approval. A post you already approved in Feeds > Approval is not sent back to drafts."><input type="checkbox" data-c="aiu.draftOnly"> AI posts always wait for my approval</label>
+    <label class="ck" data-tip="Keep the headline" data-tipd="The AI text replaces the lead inside your post layout, so the headline is still sent when it fits."><input type="checkbox" data-c="aiu.keepTitle"> Keep the headline in AI posts</label>
+    </div>
+    <label data-tip="Prompt library" data-tipd="Click a box to choose the prompt. The chosen prompt is used when you press the AI button. Right-click the AI button to pick another one.">Prompt library</label>
+    <div id="promptBoxes" class="pboxes"></div>
+    <div class="row"><select id="promptSel" hidden></select> <input id="promptNew" placeholder="New title or subject"> <button id="promptAdd">Add</button> <button id="promptDel" class="danger">Delete</button></div>
+    <label data-tip="Prompt text" data-tipd="Use {title} {lead} {source} {target}. On your own posts {title} and {text} are your text. Without {source}/{target} the languages are added automatically.">Prompt text</label><textarea id="prompt"></textarea>
+    <div class="ibar" data-tip="Prompt files" data-tipd="Save and load your prompts as a JSON file, or write them to prompts.json in the extension folder. Prompts are also saved there every time you press Save (needs the one-time server setup). You can edit that file by hand and press reload.">
+      <button id="promptExport" data-ico="1">Download</button><button id="promptImport" data-ico="1">Upload</button><button id="promptToFile" data-ico="1">Save to disk</button><button id="promptFromFile" data-ico="1">Load from disk</button><input type="file" id="promptFile" accept="application/json,.json" hidden><small id="promptFileInfo"></small>
+    </div>
+    <div id="prov"></div>
+    <p class="row"><button id="test">Save &amp; test</button><small data-tip="Providers" data-tipd="Enabled providers are tried top to bottom until one works. The link is added after the AI text.">Enabled providers are tried top to bottom.</small></p>
+  </div>
+</section>
+
+<!-- ============ SCHEDULE ============ -->
+<section id="schedule" data-s>
+  <h2>Schedule &amp; security</h2>
+  <div class="tiles">
+    <div class="tile" data-tip="Max posts per hour" data-tipd="The most posts allowed in any clock hour (1–30, default 10). Used when times are picked, when you set a time by hand (a full hour is refused) and in the hour headers of the queue (for example 3/10). It is also limited by the min gap: 60 minutes can hold at most about 60 ÷ min gap posts, so with a 3 minute gap about 15 per hour is the practical limit (20 at most) and the rest move to the next hour."><label>Max posts per hour</label><input type="number" data-c="cap" min="1" max="30" step="1"></div>
+    <div class="tile" data-tip="Max posts per day" data-tipd="The most posts allowed on one calendar day. 0 means no daily limit."><label>Max posts per day</label><input type="number" data-c="maxPerDay" min="0" max="500"></div>
+    <div class="tile" data-tip="Min gap between posts" data-tipd="Two posts are never closer together than this many minutes."><label>Min gap (min)</label><input type="number" data-c="minGap" min="1"></div>
+    <div class="tile" data-tip="Max gap between posts" data-tipd="When there are enough posts waiting, times are picked so the wait between two posts stays under this many minutes (overnight breaks outside the active hours are allowed). 0 means no limit. Must be larger than the min gap."><label>Max gap (min)</label><input type="number" data-c="maxGap" min="0" max="600"></div>
+    <div class="tile" data-tip="Active hours" data-tipd="Posts only go out from the first hour up to (not including) the second hour, 0–23. If the second is smaller than the first the window runs past midnight."><label>Active hours</label><span class="pair"><input type="number" data-c="startHour" min="0" max="23" aria-label="Active hours from"><b>–</b><input type="number" data-c="endHour" min="0" max="23" aria-label="Active hours to"></span></div>
+    <div class="tile" data-tip="Max items in the queue" data-tipd="No more posts than this can wait in the queue at once; adding more is refused."><label>Max items in queue</label><input type="number" data-c="maxQueue" min="1"></div>
+    <div class="tile" data-tip="Pause after failures" data-tipd="Auto-post pauses itself after this many failed posts in a row."><label>Pause after failures</label><input type="number" data-c="failLimit" min="1"></div>
+    <div class="tile" data-tip="Resume after a pause" data-tipd="After auto-post pauses itself because of failures, it turns back on by itself after this many minutes. 0 means it stays paused until you turn it on. It never resumes by itself when X says you are logged out."><label>Resume after (min)</label><input type="number" data-c="resumeAfter" min="0" max="1440"></div>
+  </div>
+  <div class="lvtg">
+  <label class="ck" data-tip="Review before scheduling" data-tipd="New posts start as drafts and are only scheduled after you approve them."><input type="checkbox" data-c="approval"> Review every new post before it is scheduled</label>
+  <label class="ck"><input type="checkbox" data-c="notify"> Show a desktop notification when a post fails</label>
+  </div>
+
+  <h2>Settings file</h2>
+  <div class="ibar" data-tip="Settings file" data-tipd="Export downloads all your settings as queue-poster-settings.json (API keys and tokens are never written to it). Import loads such a file. Use them to move your settings to another PC or a new version.">
+    <button id="expCfg" data-ico="1">Export</button><button id="impCfg" data-ico="1">Import</button><input type="file" id="impFile" accept=".json,application/json" hidden><small id="sfInfo"></small>
+  </div>
+</section>
+
+<!-- ============ LOOKS ============ -->
+<section id="looks">
+  <h2>Looks</h2>
+  <span class="hint" data-tip="Looks" data-tipd="Every look setting lives here and in the right-click menu of the extension icon. Changes apply at once; no need to press Save. They apply to this page, the small popup and the panel on x.com.">Changes apply at once, everywhere (this page, the popup and the x.com panel). No need to press Save.</span>
+  <div id="lkNow" class="nowshow" hidden></div>
+
+  <div class="lkgrp">Layout</div>
+  <span class="hint" data-tip="Layout" data-tipd="How this tab arranges its settings: how many per row, where each name sits, and what the choices look like. Pick a ready-made one, or make your own below. Layouts are separate from colours, so themes and saved looks never change them.">How this tab is arranged. Pick one, or make your own below.</span>
+  <div id="lyPick" class="lypick"></div>
+  <div class="lkgrp">Make your own layout</div>
+  <span class="hint" data-tip="Layout maker" data-tipd="Change any choice below and the tab rearranges at once (it shows as “Draft”). Type a name and press Save layout to keep it in the list above. Three columns put the names on top, and Lines always uses one column.">Change a choice, watch the tab change, then give it a name.</span>
+  <div id="lyEditor" class="tiles"></div>
+  <div class="row"><input id="lyName" placeholder="Name for your layout" maxlength="30"><button id="lySave" data-tip="Save layout" data-tipd="Keeps the arrangement shown now under that name, and adds it to the layouts above.">Save layout</button></div>
+
+  <div class="lkgrp">Themes and saved looks</div>
+  <label>Themes</label>
+  <div id="lkThemes" class="themes"></div>
+  <div id="lkCustom" class="tiles" hidden></div>
+  <label>Old looks <small>(the way it looked before, and X's own themes)</small></label>
+  <div id="lkOld" class="themes"></div>
+  <label>My saved looks <small>(a saved look keeps every setting on this tab)</small></label>
+  <div class="row"><input id="lkSaveName" placeholder="Name for the look you have now" maxlength="40"><button id="lkSave" data-tip="Save this look" data-tipd="Keeps every setting on this tab under that name. Use it again with one click, or let Automatic looks switch to it.">Save look</button></div>
+  <div id="lkSaved" class="models"></div>
+
+  <div class="lkgrp">Colour</div>
+  <div id="skinBar"></div>
+  <div class="tiles">
+    <div class="tile col"><label>Day / Night</label><div class="seg" id="lkMode"></div></div>
+    <div class="tile col"><label>Background</label><div class="seg" id="lkSurface"></div></div>
+    <div class="tile col" data-tip="Shadows" data-tipd="Flat has none, Soft is gentle, Deep lifts cards off the page. With the Custom theme you pick the shadow colour yourself."><label>Shadows</label><div class="seg" id="lkDepth"></div></div>
+    <div class="tile col"><label>Corners</label><div class="seg" id="lkCorners"></div></div>
+  </div>
+
+  <div class="lkgrp">Buttons and icons</div>
+  <div class="tiles">
+    <div class="tile col" data-tip="Buttons show" data-tipd="Automatic: words, but icons in the small popup (as before). Words only: no icons anywhere. Icons only: the name shows when you point at it. Icon + caption below / beside: a short description is written under or next to every icon. Applies to this page, the popup and the x.com panel."><label>Buttons show</label><div class="seg" id="lkIbtn"></div></div>
+    <div class="tile col" data-tip="Button style" data-tipd="Soft and Tinted use quiet fills, Outline only a border, Glass is see-through, Solid fills with the accent colour, Ghost shows no box until you point at it."><label>Button style</label><div class="seg" id="lkButtons"></div></div>
+    <div class="tile col" data-tip="Button size" data-tipd="Height and padding of every button."><label>Button size</label><div class="seg" id="lkBsize"></div></div>
+    <div class="tile col" data-tip="Icon size" data-tipd="Size of the icons in buttons and tabs."><label>Icon size</label><div class="seg" id="lkIcons"></div></div>
+    <div class="tile col" data-tip="Icon line" data-tipd="How thick the lines of the icons are."><label>Icon line</label><div class="seg" id="lkIstroke"></div></div>
+    <div class="tile col" data-tip="Icon colour" data-tipd="Icons take the text colour, or the accent colour."><label>Icon colour</label><div class="seg" id="lkIcolor"></div></div>
+  </div>
+
+  <div class="lkgrp">Tabs and toolbar</div>
+  <div class="tiles">
+    <div class="tile col" data-tip="Tab size" data-tipd="Size of the tab buttons at the top of the small popup and this page."><label>Tab size</label><div class="seg" id="lkTabsize"></div></div>
+    <div class="tile col" data-tip="Toolbar size" data-tipd="Size of the action buttons (Pull, Approve all, …) in the small popup and the x.com sidebar."><label>Toolbar size</label><div class="seg" id="lkTbsize"></div></div>
+  </div>
+  <div class="tiles">
+    <div class="tile col" data-tip="Popup tabs" data-tipd="Tick the tabs the small popup shows. Looks always stays, so you can come back here."><label>Popup tabs</label><div class="chk-grid" id="hvTabs"></div></div>
+    <div class="tile col" data-tip="Popup buttons" data-tipd="Tick the queue buttons the small popup shows."><label>Popup buttons</label><div class="chk-grid" id="hvPop"></div></div>
+    <div class="tile col" data-tip="Sidebar buttons" data-tipd="Tick the buttons the x.com sidebar shows."><label>Sidebar buttons</label><div class="chk-grid" id="hvSide"></div></div>
+  </div>
+
+  <div class="lkgrp">Tab position and side tabs</div>
+  <span class="hint" data-tip="Side tabs" data-tipd="Put the tabs along the left or right side of this page. The small popup and the x.com panel always keep their tabs on top. On a narrow window the tabs go back to the top by themselves.">Tabs on top or at the side (full page only).</span>
+  <div id="tabEditor" class="tiles"></div>
+
+  <div class="lkgrp">Tick-boxes</div>
+  <div class="tiles">
+    <div class="tile col" data-tip="Tick-box style" data-tipd="Automatic: switches for yes / no settings, plain boxes in lists (as before). Browser (old): the browser's own boxes. Switch, Rounded box and Round apply to every tick-box on this page, the popup and the x.com panel."><label>Tick-box style</label><div class="seg" id="lkCheck"></div></div>
+  </div>
+
+  <div class="lkgrp">Text and spacing</div>
+  <div class="tiles">
+    <div class="tile col" data-tip="Text size" data-tipd="Scales all text and boxes on this page."><label>Text size</label><div class="seg" id="lkSize"></div></div>
+    <div class="tile col"><label>Font</label><div class="seg" id="lkFont"></div></div>
+    <div class="tile col"><label>Spacing</label><div class="seg" id="lkDensity"></div></div>
+    <div class="tile col" data-tip="Post preview look" data-tipd="How your posts are drawn in the previews, like on X: Dim, Dark (lights out) or Light."><label>Post preview</label><div class="seg" id="lkPreview"></div></div>
+  </div>
+
+  <div class="lkgrp">Panel on x.com</div>
+  <div class="tiles">
+    <div class="tile col" data-tip="Panel colours" data-tipd="Follow X: the panel keeps X's own light / dim / dark colours. Use my look: it takes the page, card and text colours of your look. Icons, captions, tick-boxes, buttons, font, shadows and corners follow your look either way."><label>Panel colours</label><div class="seg" id="lkSb"></div></div>
+  </div>
+
+  <div class="lkgrp">Automatic looks</div>
+  <span class="hint" data-tip="Automatic looks" data-tipd="Let the look change by itself. Day & night: one look in the day and another at night, by the clock. Rotate: go through the looks you tick, one after another or at random, every few minutes or hours. Built-in themes change the colours, shadows and corners and keep your icon, button and font choices; a saved look changes everything it holds. All windows change together.">Change the look by the clock, or rotate through several looks.</span>
+  <div id="lkAuto"></div>
+
+  <div class="tiles">
+    <div class="tile col"><label>Look wrong?</label><button id="lkReset" data-tip="Reset sizes" data-tipd="Puts text size, icon size, button size, spacing and corners back to normal, in case the page looks wrong. Colours are kept.">Reset sizes</button></div>
+    <div class="tile col"><label>Start over</label><button id="lkResetAll" data-tip="Reset every look setting" data-tipd="Puts every look setting back to the first look, and turns Automatic looks off. Your saved looks are kept.">Reset all</button></div>
+  </div>
+  <h2>Sample</h2>
+  <div class="sample"><button class="primary">Main button</button><button>Button</button><button class="zap">Post anyway</button><button class="danger">Remove</button><a href="#looks">a link</a><small>small grey text</small><input placeholder="a text box"></div>
+  <div class="sample"><button data-tk="a:approve">Approve</button><button data-tk="a:postNow">Post now</button><button data-tk="a:edit">Edit</button><button data-tk="a:del">Remove</button><label class="ck"><input type="checkbox" checked> A yes / no setting</label><label><input type="checkbox" checked> a tick-box</label><label><input type="checkbox"> another</label></div>
+</section>
+
+<section id="logs"></section>
+
+<div id="bar"><button id="save" class="primary">Save settings</button><small id="saved"></small></div>
+
+<script src="presets.js"></script>
+<script src="skins.js"></script>
+<script src="lib.js"></script>
+<script src="preview.js"></script>
+<script src="tips.js"></script>
+<script src="dashboard.js"></script>

@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Queue Poster</title>
+<link rel="stylesheet" href="panel.css">
+<script src="boot.js"></script>
+<div id="app">
+  <header>
+    <img src="icon.png" alt=""><b>Queue Poster</b>
+    <span class="grow"></span>
+    <button id="side" class="ib" title="Open in side panel" aria-label="Open in side panel"><svg class="ic" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></button>
+    <button id="full" class="ib" title="Open full dashboard" aria-label="Open full dashboard"><svg class="ic" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></button>
+  </header>
+  <iframe id="dash" title="Queue Poster controls"></iframe>
+  <footer>
+    <span class="dot" id="dot"></span><span id="srvtxt">Checking…</span>
+    <button id="stop" class="link" hidden>Stop</button>
+    <span class="grow"></span><small id="ver"></small>
+  </footer>
+  <div id="grip" title="Drag to resize"><svg viewBox="0 0 12 12"><path d="M11 1 1 11M11 6 6 11"/></svg></div>
+
+  <button id="pull" title="Pull down for the server" aria-label="Show server controls"><i></i></button>
+  <div id="sheet" class="init">
+    <div class="sbody">
+      <div class="power"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg></div>
+      <h1>Server is off</h1>
+      <p>Start it once and Queue Poster can post for you.</p>
+      <button id="start" class="primary">Start server</button>
+      <div id="srvhelp" hidden></div>
+    </div>
+    <div id="grab"><svg class="ic" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg><span>Swipe up to hide</span></div>
+  </div>
+</div>
+<script src="skins.js"></script>
+<script src="tips.js"></script>
+<script src="panel.js"></script>
