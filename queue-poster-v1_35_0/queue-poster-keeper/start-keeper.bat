@@ -1,6 +1,5 @@
 @echo off
-title Queue Poster keeper
-rem Optional: run the server by hand in a window. Normally use "Start server" in the extension panel instead.
+title Queue Poster keeper (by hand)
 set "PYX="
 py -3 -c "import sys" >nul 2>nul && set "PYX=py -3"
 if not defined PYX python -c "import sys" >nul 2>nul && set "PYX=python"
@@ -10,4 +9,5 @@ if not defined PYX (
   exit /b 1
 )
 %PYX% "%~dp0nqp_keeper.py" %*
+echo.
 pause

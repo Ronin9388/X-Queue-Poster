@@ -21,7 +21,7 @@ import time
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = '1.0'
+VERSION = '1.1'
 MAX_PROMPTS_BYTES = 2 * 1024 * 1024
 
 
@@ -92,7 +92,7 @@ def start(port):
     if not os.path.exists(keeper):
         return {'ok': False, 'message': 'nqp_keeper.py was not found next to the helper.'}
     py = sys.executable
-    logp = os.path.join(HERE, 'nqp_keeper.log')
+    logp = os.path.join(HERE, 'nqp_keeper.start.log')      # only start-up errors; the keeper keeps its own size-capped nqp_keeper.log
     kw = {}
     if os.name == 'nt':
         pyw = os.path.join(os.path.dirname(py), 'pythonw.exe')
@@ -101,7 +101,7 @@ def start(port):
         kw['creationflags'] = 0x00000008 | 0x00000200          # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
     else:
         kw['start_new_session'] = True
-    cmd = [py, keeper, '--port', str(port)]
+    cmd = [py, keeper, '--supervised', '--port', str(port)]      # with the watchdog (restarts after a crash, never after Stop)
     try:
         with open(logp, 'wb') as lf:
             try:
@@ -119,10 +119,16 @@ def start(port):
         if alive(port):
             return {'ok': True}
         time.sleep(0.25)
-    return {'ok': False, 'message': 'The server did not answer on port %d.' % port, 'log': log_tail(logp)}
+    return {'ok': False, 'message': 'The server did not answer on port %d.' % port,
+            'log': log_tail(logp) or log_tail(os.path.join(HERE, 'nqp_keeper.log'))}
 
 
 def stop(port):
+    try:                                                       # the flag also ends the watchdog if the server itself is down
+        with open(os.path.join(HERE, 'nqp_keeper.stop'), 'w') as f:
+            f.write(str(time.time()))
+    except OSError:
+        pass
     try:
         ask_server(port, '/stop', post=True, timeout=3)
     except Exception:
