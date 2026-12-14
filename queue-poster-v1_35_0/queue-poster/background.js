@@ -42,7 +42,7 @@ const D = {
   aiu: { src: 'auto', dst: '', mode: 'ask', collapse: true, trim: true, clean: true, draftOnly: true, keepTitle: true },   // AI languages + AI button behaviour
   keeper: { on: false, url: 'http://127.0.0.1:8765' },   // optional local helper (nqp_keeper.py) that keeps X tab + extension awake
   look: { ...NQP_SKIN.DEFAULT },              // skin colour, colour mode, text size, corners, density (Looks tab / right-click menu)
-  cap: 10, minGap: 3, maxGap: 0, maxPerDay: 0, startHour: 8, endHour: 23, resumeAfter: 0,   // maxGap / maxPerDay / resumeAfter: 0 = off
+  cap: 10, minGap: 3, maxGap: 0, maxPerDay: 0, startHour: 8, endHour: 23, resumeAfter: 0, spreadHours: 0, spreadAsk: false,   // spreadHours / maxGap / maxPerDay / resumeAfter: 0 = off
   auto: false, approval: true, browse: true,
   pullEvery: 30, maxQueue: 60, failLimit: 2, notify: true,
 };
@@ -149,6 +149,33 @@ function check(t, others, hist, c) {
   if (c.maxPerDay && ts.filter(x => sameDay(x, t)).length >= c.maxPerDay) return 'That day already has ' + c.maxPerDay + ' posts';
   return '';
 }
+// Posts added with a range (x.spread = {id, h, by}) are spaced evenly over the active hours between now and x.spread.by.
+// The range starts when the first of them becomes ready (so drafts start it when you approve them).
+function spreadFill(q, rd, hist, c, now) {
+  const groups = new Map();
+  rd.filter(x => x.spread && !x.pinned).forEach(x => groups.set(x.spread.id, [...(groups.get(x.spread.id) || []), x]));
+  for (const [id, g] of groups) {
+    if (g.every(x => x.time)) continue;
+    const by = q.find(x => x.spread?.id === id && x.spread.by)?.spread.by || now + g[0].spread.h * H;
+    const iv = []; let total = 0;
+    for (let s = Math.floor(now / H) * H; s < by; s += H) {
+      const lo = Math.max(s, now + M), hi = Math.min(s + H, by);
+      if (slotOk(s, c) && hi > lo) { iv.push([lo, hi - lo]); total += hi - lo; }
+    }
+    g.forEach(x => { x.spread = { ...x.spread, by }; x.time = 0; });
+    if (!total) continue;                     // range over or outside the active hours: scheduled the normal way
+    const at = p => { for (const [lo, l] of iv) { if (p < l) return lo + p; p -= l; } return by - M; };
+    const taken = [...rd.map(x => x.time).filter(Boolean), ...hist.map(x => x.at).filter(Boolean)], part = total / g.length;
+    g.forEach((x, i) => {
+      for (let k = 0; k < 200 && !x.time; k++) {
+        const t = at(k < 100 ? rnd(i * part, (i + 1) * part) : rnd(0, total));
+        if (!check(t, taken, [], c)) { x.time = t; taken.push(t); }
+      }
+    });
+  }
+}
+const newSpread = (h, cfg) => { const n = Math.min(336, Math.max(0, +(h ?? cfg.spreadHours) || 0)); return n ? { id: crypto.randomUUID(), h: n } : null; };
+
 // Returns how many automatic times had to move because a time you set now clashes with them.
 function schedule(q, c, hist) {
   const rd = q.filter(x => x.status === 'ready');
@@ -161,6 +188,7 @@ function schedule(q, c, hist) {
     const bad = kept.some(y => Math.abs(y - x.time) < c.minGap * M) || kept.filter(y => y >= s && y < s + H).length >= c.cap || (c.maxPerDay && kept.filter(y => sameDay(y, x.time)).length >= c.maxPerDay) || !slotOk(x.time, c);
     if (bad) { x.time = 0; moved++; } else kept.push(x.time);
   }
+  spreadFill(q, rd, hist, c, Date.now());
   const need = rd.filter(x => !x.time);
   const taken = [...rd.filter(x => x.time).map(x => x.time), ...hist.map(x => x.at).filter(Boolean)];
   pickTimes(need.length, taken, c, Date.now()).forEach((t, i) => need[i].time = t);
@@ -401,6 +429,7 @@ async function ingest(url, site = {}, opt = {}) {
         image: info.image, images: info.images, card: info.card, site: info.site, ...(pic ? { iw: pic.iw, ih: pic.ih } : {}),
       },
       ...(pic ? { thumb: pic.thumb } : {}),
+      ...(opt.spread ? { spread: opt.spread } : {}),
       // opt.ready = you already approved it (Feeds > Approval): it goes straight to ready, neither the review setting nor "AI posts wait" sends it back to a draft
       status: opt.draft || (!opt.ready && ((usedAi && cfg.aiu.draftOnly !== false) || cfg.approval)) ? 'draft' : 'ready', time: 0,
     });
@@ -1295,7 +1324,7 @@ async function addTelegramPost(it, o = {}) {
     const s = await get(); if (s.q.some(x => norm(x.url) === k)) return;
     s.q.push({ id: crypto.randomUUID(), url: it.url, title, text, ai: false,
       info: { title, lead, short: '', canonical: it.url, ogUrl: it.url, jsonShort: '', suffix: '', datelineRx: '', image: '', images: [], card: '', site: it.x ? 'X' : 'Telegram' },
-      ...(files.length ? { files } : {}), status: o.draft ? 'draft' : 'ready', time: 0 });
+      ...(files.length ? { files } : {}), status: o.draft ? 'draft' : 'ready', time: 0, ...(o.spread ? { spread: o.spread } : {}) });
     schedule(s.q, s.cfg, s.hist); await put({ q: s.q, hist: s.hist });
   });
   return '';
@@ -1568,6 +1597,7 @@ function sanitize(c) {
   c.minGap = n(c.minGap, 1, 600, 3);
   c.maxGap = n(c.maxGap, 0, 600, 0); if (c.maxGap && c.maxGap < c.minGap) c.maxGap = c.minGap;
   c.maxPerDay = n(c.maxPerDay, 0, 500, 0);
+  c.spreadHours = n(c.spreadHours, 0, 336, 0); c.spreadAsk = !!c.spreadAsk;
   c.resumeAfter = n(c.resumeAfter, 0, 1440, 0);
   c.startHour = n(c.startHour, 0, 23, 8);
   c.endHour = n(c.endHour, 0, 23, 23);
@@ -1605,9 +1635,10 @@ async function h(m) {
     // many links at once: read them 3 at a time, each becomes its own post (draft = waits for your approval)
     const urls = [...new Set((m.urls || []).map(x => String(x).trim()).filter(Boolean))].slice(0, 100), report = new Array(urls.length);
     let n = 0, next = 0;
+    const spread = newSpread(m.spread, (await get()).cfg);
     const worker = async () => {
       while (next < urls.length) {
-        const k = next++, opt = { draft: !!m.draft, force: !!m.force };
+        const k = next++, opt = { draft: !!m.draft, force: !!m.force, spread };
         let ok = 0;
         try {
           if (isX(urls[k]) && xPostId(urls[k])) ok = await addXPost(urls[k], opt);
@@ -1632,8 +1663,10 @@ async function h(m) {
       if (fe) return { error: fe + ' Nothing was added.' };
       const room = cfg.maxQueue - q.length;
       if (posts.length > room) return { error: 'Only ' + Math.max(0, room) + ' more posts fit in the queue (Max items waiting = ' + cfg.maxQueue + '). Nothing was added.' };
+      const spread = newSpread(m.spread, cfg);
       for (const p of posts) {
         const it = { id: crypto.randomUUID(), url: (p.text.match(/https?:\/\/[^\s]+/) || [''])[0], title: p.text.split('\n')[0].slice(0, 80) || 'Media post', text: p.text, ai: true, manual: true, info: {}, status: 'draft', time: 0 };
+        if (spread) it.spread = spread;
         if (p.files.length) await storeFiles(it, p.files);
         q.push(it);
       }
@@ -1866,6 +1899,26 @@ async function h(m) {
         if (n) await log('Moved "' + (it.title || 'post') + '" and re-timed ' + n + ' other post' + (n === 1 ? '' : 's') + ' to keep the gap / per-hour rules.');
         await put({ q, hist });
         return { moved: n };
+      }
+      case 'quickTime': {
+        if (!it || it.status !== 'ready') break;
+        if (!cfg.maxGap) return { error: 'Set "Max gap (min)" under Schedule & security first (0 means off).' };
+        const rd = q.filter(x => x.status === 'ready' && x.time), i = rd.indexOf(it), now = Date.now();
+        const others = rd.filter(x => x !== it);
+        let base = i > 0 ? rd[i - 1].time : Math.max(0, ...hist.map(x => x.at || 0));
+        if (base + cfg.maxGap * M <= now + M) base = now;
+        const lo = Math.max(base + cfg.minGap * M, now + M), hi = Math.max(lo, base + cfg.maxGap * M);
+        let t = 0;
+        // first try not to disturb any other post, then only respect the times you set yourself
+        for (const set of [others, others.filter(x => x.pinned)]) for (let k = 0; k < 200 && !t; k++) {
+          const v = rnd(lo, hi);
+          if (slotOk(v, cfg) && !check(v, set.map(x => x.time), hist, cfg)) t = v;
+        }
+        if (!t) return { error: 'No free time within the max gap (active hours or per-hour / per-day limits). Set the time by hand.' };
+        it.time = t; it.pinned = true;
+        schedule(q, cfg, hist);
+        await put({ q, hist });
+        return {};
       }
       case 'reorder': {
         const mp = new Map(q.map(x => [x.id, x])), r = m.ids.map(d => mp.get(d)).filter(x => x && x.status === 'ready'), ts = r.map(x => x.time).sort((a, b) => a - b);

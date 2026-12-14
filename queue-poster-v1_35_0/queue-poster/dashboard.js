@@ -481,7 +481,26 @@ $('#layoutPreset').onchange = e => {
 
 // ---------- adding many links ----------
 const linksIn = t => [...new Set((String(t).match(/https?:\/\/[^\s<>"'،]+/g) || []).map(x => x.replace(/[).,;]+$/, '')))];
-async function addLinks(text, draft, out, btn) {
+// Range for the posts being added. Empty box = the default from Schedule & security (returns undefined), null = cancelled.
+const spreadBox = {};
+for (const b of ['add', 'manyGo', 'boxGo']) {
+  const l = document.createElement('label');
+  l.innerHTML = 'Spread over (hours) <input type="number" min="0" max="336" step="0.5" placeholder="default" style="width:8em">';
+  l.title = 'Leave empty to use the default from Schedule & security. 0 = no spreading.';
+  $('#' + b).closest('.row').after(l); spreadBox[b] = l.querySelector('input');
+}
+function askSpread(key) {
+  const v = spreadBox[key].value;
+  if (!CFG?.spreadAsk) return Promise.resolve(v === '' ? undefined : +v);
+  return new Promise(res => {
+    const d = document.createElement('dialog');
+    d.innerHTML = '<form method="dialog"><p>Spread these posts over how many hours? (0 = no spreading)</p><input type="number" min="0" max="336" step="0.5" required> <button value="ok">Add</button> <button value="no" formnovalidate>Cancel</button></form>';
+    const i = d.querySelector('input'); i.value = v === '' ? CFG.spreadHours || 0 : v;
+    d.onclose = () => { d.remove(); res(d.returnValue === 'ok' ? +i.value : null); };
+    document.body.append(d); d.showModal(); i.select();
+  });
+}
+async function addLinks(text, draft, out, btn, key) {
   const urls = linksIn(text);
   out.hidden = false;
   if (!urls.length) { out.textContent = 'No links found. Links must start with http:// or https://'; return false; }
@@ -489,17 +508,19 @@ async function addLinks(text, draft, out, btn) {
   const free = CFG.maxQueue - (STATE?.q.length || 0);
   if (urls.length > free && !confirm('WARNING: the queue has room for only ' + Math.max(0, free) + ' more posts (Max items waiting = ' + CFG.maxQueue + ', see the Security tab). The rest will be skipped.\n\nContinue?')) return false;
   if (urls.length > 30 && !confirm('WARNING: ' + urls.length + ' links will be opened one after another. This can take a few minutes, and some sites block visitors that load many pages quickly. Posts appear in the queue as they are read.\n\nContinue?')) return false;
+  const spread = await askSpread(key);
+  if (spread === null) { out.hidden = true; return false; }
   const label = btn.textContent;
   btn.disabled = true; btn.textContent = 'Reading ' + urls.length + ' links…';
   out.textContent = 'Reading the links, 3 at a time. The posts show up in the Queue tab as they are ready…';
-  const r = await ask({ type: 'add', urls, draft });
+  const r = await ask({ type: 'add', urls, draft, spread });
   btn.disabled = false; btn.textContent = label;
   if (!r || r.error) { out.textContent = 'Error: ' + (r?.error || 'no answer'); return false; }
   out.textContent = addSummary(r, draft);
   let added = r.n;
   const d = dupeUrls(r);
   if (d.length && confirm(d.length + ' link' + (d.length === 1 ? ' was' : 's were') + ' skipped because ' + (d.length === 1 ? 'it is' : 'they are') + ' already in the queue or already posted:\n\n' + d.slice(0, 8).join('\n') + (d.length > 8 ? '\n…' : '') + '\n\nAdd ' + (d.length === 1 ? 'it' : 'them') + ' anyway?')) {
-    const r2 = await ask({ type: 'add', urls: d, draft, force: true });
+    const r2 = await ask({ type: 'add', urls: d, draft, force: true, spread });
     out.textContent += '\n\nAdded anyway:\n' + addSummary(r2, draft);
     added += (r2 && r2.n) || 0;
   }
@@ -507,11 +528,11 @@ async function addLinks(text, draft, out, btn) {
   return added > 0;
 }
 $('#add').onclick = async e => {
-  if (await addLinks($('#urls').value, false, $('#addMsg'), e.target)) $('#urls').value = '';
+  if (await addLinks($('#urls').value, false, $('#addMsg'), e.target, 'add')) $('#urls').value = '';
 };
 $('#manyUrls').oninput = () => { const n = linksIn($('#manyUrls').value).length; $('#manyCnt').textContent = n + ' link' + (n === 1 ? '' : 's') + ' found' + (n > 100 ? ' (max 100 at a time)' : ''); };
 $('#manyGo').onclick = async e => {
-  if (await addLinks($('#manyUrls').value, $('#manyDraft').checked, $('#manyMsg'), e.target)) { $('#manyUrls').value = ''; $('#manyUrls').oninput(); }
+  if (await addLinks($('#manyUrls').value, $('#manyDraft').checked, $('#manyMsg'), e.target, 'manyGo')) { $('#manyUrls').value = ''; $('#manyUrls').oninput(); }
 };
 
 // ---------- writing several posts at once ----------
@@ -633,11 +654,13 @@ $('#boxGo').onclick = async e => {
   if (boxes.length > free) { out.textContent = 'WARNING: the queue has room for only ' + Math.max(0, free) + ' more posts (Max items waiting = ' + CFG.maxQueue + ', see the Security tab). Nothing was added.'; return; }
   const bytes = boxes.reduce((n, x) => n + x.f.reduce((m, y) => m + y.file.size, 0), 0);
   if (bytes > 40 * 1048576) { out.textContent = 'WARNING: the photos and videos total ' + (bytes / 1048576).toFixed(0) + ' MB. Add at most about 40 MB at a time, then add the rest in a second round. Nothing was added.'; return; }
+  const spread = await askSpread('boxGo');
+  if (spread === null) { out.hidden = true; return; }
   e.target.disabled = true; out.textContent = bytes ? 'Reading your files…' : '';
   const rd = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = () => rej(r.error); r.readAsDataURL(f); });
   const posts = [];
   for (const x of boxes) posts.push({ text: x.t, files: await Promise.all(x.f.map(async y => ({ name: y.name, mime: y.mime, b64: await rd(y.file) }))) });
-  const r = await ask({ type: 'addPosts', posts });
+  const r = await ask({ type: 'addPosts', posts, spread });
   e.target.disabled = false;
   if (!r || r.error) { out.textContent = 'Error: ' + (r?.error || 'no answer'); return; }
   out.textContent = 'Added ' + r.n + ' post' + (r.n === 1 ? '' : 's') + ' as drafts. Open the Queue tab to approve them.';

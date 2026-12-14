@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Queue Poster",
-  "version": "1.35.1",
+  "version": "1.36.2",
   "minimum_chrome_version": "116",
   "description": "Queue news articles as posts for X: title + lead + the site's short link + the article photo, with an X-style preview in a sidebar on x.com.",
   "icons": { "16": "icon16.png", "32": "icon32.png", "48": "icon48.png", "128": "icon.png" },

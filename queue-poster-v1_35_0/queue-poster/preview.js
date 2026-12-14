@@ -103,6 +103,9 @@ const NQP = (() => {
 .nqp .qa button,.nqp .ai button,.nqp .aip button{background:var(--b-bg);border:1px solid var(--b-bd);color:var(--b-fg);font-weight:600;transition:background .12s,border-color .12s,transform .08s;min-height:var(--bh,30px);padding:3px var(--bp,12px);font-size:var(--bf,13px)}
 .nqp .qa button:hover,.nqp .ai button:hover,.nqp .aip button:hover{background:var(--b-hbg);border-color:var(--b-hbd);transform:translateY(-1px)}
 .nqp .qa button:active,.nqp .ai button:active,.nqp .aip button:active{transform:scale(.97)}
+.nqp .qh button.gap{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:20px;height:20px;min-width:0;min-height:0;margin:0;padding:0;border:1px solid transparent;border-radius:5px;background:transparent;box-shadow:none;color:var(--acc,#e11d2e);cursor:pointer;transition:background .12s,box-shadow .12s,transform .08s}
+.nqp .qh button.gap:hover{background:var(--b-hbg,rgba(128,128,128,.16));border-color:var(--b-hbd,var(--acc,#e11d2e));box-shadow:0 2px 7px rgba(0,0,0,.28);transform:translateY(-1px)}
+.nqp .qh button.gap:active{box-shadow:inset 0 1px 3px rgba(0,0,0,.35);transform:scale(.92)}
 .nqp .qa button.pri{background:var(--acc,#e11d2e);border-color:var(--acc,#e11d2e);color:var(--ink,#fff);box-shadow:0 3px 10px color-mix(in srgb,var(--acc,#e11d2e) 30%,transparent)}
 .nqp .qa button.pri:hover{background:var(--acc,#e11d2e);filter:brightness(1.08)}
 .nqp .qa button.zap{background:color-mix(in srgb,#e0a020 15%,var(--card));border-color:transparent;color:#e0a020}
@@ -211,7 +214,7 @@ const NQP = (() => {
   const seen = new Set();
   function card(it, c = {}) {
     const p = post(it, c), ed = editing.has(it.id), st = it.status;
-    const when = st === 'ready' && it.time ? `<input type="datetime-local" data-ch="time" value="${tv(it.time)}">` : '';
+    const when = st === 'ready' && it.time ? `<button class="gap" data-a="quickTime" title="Set a time within the max gap after the previous post" aria-label="Set a time within the max gap"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button><input type="datetime-local" data-ch="time" value="${tv(it.time)}">${it.spread?.by && it.time > it.spread.by ? '<small>after your range</small>' : ''}` : '';
     const label = st === 'failed' ? 'FAILED' + (it.err ? ': ' + esc(it.err) : '') : st.toUpperCase();
     const fresh = !seen.has(it.id); seen.add(it.id);
     let h = `<div class="q ${st}${fresh && seen.size > 1 ? ' nw' : ''}" data-id="${it.id}"><div class="qh">${st === 'ready' ? '<span class="hd" title="drag to reorder">⠿</span>' : ''}<b class="stt">${label}</b>${when}<span class="src"><i>${hostOf(it) ? esc(hostOf(it).replace(/^www\./, '').charAt(0).toUpperCase()) : '✎'}</i>${esc(hostOf(it) || 'written by you')}</span><span style="margin-left:auto" data-cnt>${counter(it, c, it.text)}</span></div>`;
@@ -329,6 +332,22 @@ ${(it.info?.images || []).length > 1 && !(it.files && it.files.length) ? `<label
       if (a === 'del') { editing.delete(id); aiSt.delete(id); }
       api.send({ type: a, id });
     });
+    const setClock = el => {
+      delete el.dataset.typing;
+      const id = el.closest('[data-id]').dataset.id, t = new Date(el.value).getTime();
+      if (!t || el.value === el.defaultValue) return;
+      el.defaultValue = el.value;
+      el.blur();                                     // so the list can redraw and the post moves to its new place
+      return api.send({ type: 'setTime', id, t });
+    };
+    const isClock = e => e.target.dataset?.ch === 'time';
+    root.addEventListener('keydown', e => {
+      if (!isClock(e)) return;
+      if (e.key === 'Enter') { e.preventDefault(); setClock(e.target); }
+      else if (/^(\d|Arrow(Up|Down)|Backspace|Delete)$/.test(e.key)) e.target.dataset.typing = '1';
+    });
+    root.addEventListener('pointerdown', e => { if (isClock(e)) delete e.target.dataset.typing; });
+    root.addEventListener('focusout', e => { if (isClock(e) && e.target.dataset.typing) setClock(e.target); });
     root.addEventListener('change', async e => {
       if (e.target.type === 'file') {
         const q = e.target.closest('[data-id]'), fs = [...e.target.files];
@@ -341,11 +360,7 @@ ${(it.info?.images || []).length > 1 && !(it.files && it.files.length) ? `<label
         for (const f of fs) files.push({ name: f.name, mime: f.type || (/\.mp4$/i.test(f.name) ? 'video/mp4' : ''), b64: await rd(f) });
         return api.send({ type: 'addFiles', id: q.dataset.id, files });
       }
-      if (e.target.dataset.ch === 'time') {
-        const id = e.target.closest('[data-id]').dataset.id, t = new Date(e.target.value).getTime();
-        e.target.blur();                                     // so the list can redraw and the post moves to its new place
-        await api.send({ type: 'setTime', id, t });
-      }
+      if (e.target.dataset.ch === 'time' && !e.target.dataset.typing) return setClock(e.target);
     });
     // live preview while typing / changing the photo option
     const live = e => {

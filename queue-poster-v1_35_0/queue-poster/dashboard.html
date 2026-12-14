@@ -300,6 +300,7 @@
     <div class="tile" data-tip="Max posts per day" data-tipd="The most posts allowed on one calendar day. 0 means no daily limit."><label>Max posts per day</label><input type="number" data-c="maxPerDay" min="0" max="500"></div>
     <div class="tile" data-tip="Min gap between posts" data-tipd="Two posts are never closer together than this many minutes."><label>Min gap (min)</label><input type="number" data-c="minGap" min="1"></div>
     <div class="tile" data-tip="Max gap between posts" data-tipd="When there are enough posts waiting, times are picked so the wait between two posts stays under this many minutes (overnight breaks outside the active hours are allowed). 0 means no limit. Must be larger than the min gap."><label>Max gap (min)</label><input type="number" data-c="maxGap" min="0" max="600"></div>
+    <div class="tile" data-tip="Spread new posts" data-tipd="Posts you add are spaced over this many hours, inside the active hours and limits. Posts that do not fit go after the range. 0 means off."><label>Spread new posts over (hours)</label><input type="number" data-c="spreadHours" min="0" max="336" step="0.5"></div>
     <div class="tile" data-tip="Active hours" data-tipd="Posts only go out from the first hour up to (not including) the second hour, 0–23. If the second is smaller than the first the window runs past midnight."><label>Active hours</label><span class="pair"><input type="number" data-c="startHour" min="0" max="23" aria-label="Active hours from"><b>–</b><input type="number" data-c="endHour" min="0" max="23" aria-label="Active hours to"></span></div>
     <div class="tile" data-tip="Max items in the queue" data-tipd="No more posts than this can wait in the queue at once; adding more is refused."><label>Max items in queue</label><input type="number" data-c="maxQueue" min="1"></div>
     <div class="tile" data-tip="Pause after failures" data-tipd="Auto-post pauses itself after this many failed posts in a row."><label>Pause after failures</label><input type="number" data-c="failLimit" min="1"></div>
@@ -307,6 +308,7 @@
   </div>
   <div class="lvtg">
   <label class="ck" data-tip="Review before scheduling" data-tipd="New posts start as drafts and are only scheduled after you approve them."><input type="checkbox" data-c="approval"> Review every new post before it is scheduled</label>
+  <label class="ck"><input type="checkbox" data-c="spreadAsk"> Ask me for the range each time I add posts</label>
   <label class="ck"><input type="checkbox" data-c="notify"> Show a desktop notification when a post fails</label>
   </div>
 
